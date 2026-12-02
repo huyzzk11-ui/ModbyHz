@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- TODO: Điền các quy tắc backup nếu cần -->
+    </cloud-backup>
+    <device-transfer>
+        <!-- TODO: Điền các quy tắc chuyển dữ liệu nếu cần -->
+    </device-transfer>
+</data-extraction-rules>
