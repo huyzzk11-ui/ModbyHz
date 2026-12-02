@@ -3,8 +3,6 @@ name: Build APK
 on:
   push:
     branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -24,52 +22,18 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      - name: Debug - list repo files
-        run: |
-          echo "=== ROOT ==="
-          ls -la
-          echo "=== Tìm gradlew ==="
-          find . -maxdepth 3 -name "gradlew" -type f 2>/dev/null || true
-
-      - name: Locate or create gradlew
-        id: gradle
-        run: |
-          set -e
-          if [ -f "./gradlew" ]; then
-            DIR="."
-          elif [ -f "./android/gradlew" ]; then
-            DIR="./android"
-          else
-            echo "⚠️ Không thấy gradlew → tự tạo bằng Gradle wrapper"
-            # Xác định thư mục chứa settings.gradle.kts
-            if [ -f "./settings.gradle.kts" ] || [ -f "./settings.gradle" ]; then
-              DIR="."
-            elif [ -f "./android/settings.gradle.kts" ] || [ -f "./android/settings.gradle" ]; then
-              DIR="./android"
-            else
-              echo "❌ Không tìm thấy settings.gradle(.kts) ở đâu cả!"
-              exit 1
-            fi
-            cd "$DIR"
-            gradle wrapper --gradle-version 8.7
-          fi
-          echo "dir=$DIR" >> $GITHUB_OUTPUT
-          echo "✅ Dùng gradlew tại: $DIR"
+      # Bước này tự động tạo gradlew nếu thiếu
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper --gradle-version 8.7
 
       - name: Grant execute permission
-        working-directory: ${{ steps.gradle.outputs.dir }}
-        run: chmod +x gradlew
+        run: chmod +x ./gradlew
 
       - name: Build Debug APK
-        working-directory: ${{ steps.gradle.outputs.dir }}
-        run: ./gradlew assembleDebug --stacktrace --no-daemon
+        run: ./gradlew :app:assembleDebug --stacktrace --no-daemon
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
-          path: |
-            **/build/outputs/apk/debug/*.apk
-            **/build/outputs/apk/**/*.apk
-          if-no-files-found: warn
-          retention-days: 30
+          path: app/build/outputs/apk/debug/*.apk
