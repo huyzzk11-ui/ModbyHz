@@ -18,11 +18,13 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
+    # FIX 1: Nếu repo thiếu gradlew, tạo wrapper với Gradle 8.9 (tương thích AGP 8.x)
+    # KHÔNG dùng `gradle wrapper` trơn vì sẽ lấy Gradle 9.x -> AGP không apply được
     - name: Setup Gradle Wrapper
       run: |
         if [ ! -f gradlew ]; then
-          echo "Không tìm thấy gradlew, đang tự tạo..."
-          gradle wrapper
+          echo "Không tìm thấy gradlew, đang tạo wrapper với Gradle 8.9..."
+          gradle wrapper --gradle-version 8.9
         fi
         chmod +x gradlew
 
@@ -32,10 +34,35 @@ jobs:
           cp .env.example .env
         fi
 
-    # BƯỚC MỚI THÊM VÀO ĐÂY:
     - name: Generate Debug Keystore
       run: |
         keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
+    # FIX 2: Debug - in ra danh sách project & task để biết chạy task nào
+    - name: Debug Gradle info
+      run: |
+        echo "===== PROJECTS ====="
+        ./gradlew projects || true
+        echo "===== ASSEMBLE TASKS ====="
+        ./gradlew tasks --all | grep -i assemble || true
+
+    # FIX 3: Build đúng module. Thử :app trước, fallback về root
     - name: Build Debug APK
-      run: ./gradlew assembleDebug
+      run: |
+        if ./gradlew tasks --all | grep -q ":app:assembleDebug"; then
+          echo ">>> Build module :app"
+          ./gradlew :app:assembleDebug --stacktrace
+        else
+          echo ">>> Build root project"
+          ./gradlew assembleDebug --stacktrace
+        fi
+
+    # FIX 4: Tìm APK ở mọi vị trí có thể, không hardcode app/build/...
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: app-debug
+        path: |
+          **/build/outputs/apk/debug/*.apk
+          **/build/outputs/apk/**/*.apk
+        if-no-files-found: error
