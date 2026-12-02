@@ -1,0 +1,6 @@
+{
+  "name": "System Control",
+  "description": "Lightweight Shizuku-powered Android utility for app management, de-bloating, permission auditing, game boosting, DNS asset blocking, system mods, and automation rules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

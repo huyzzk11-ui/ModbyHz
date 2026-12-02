@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">System Control</string>
+    <string name="shizuku_not_running_title">Shizuku Not Connected</string>
+    <string name="shizuku_not_running_desc">Enable Wireless Debugging in Developer Options, start Shizuku, then grant permission below. Read-only metrics remain available.</string>
+    <string name="request_permission">Request Permission</string>
+    <string name="reconnect_shizuku">Reconnect</string>
+    <string name="tab_dashboard">Dashboard</string>
+    <string name="tab_apps">Apps</string>
+    <string name="tab_permissions">Permissions</string>
+    <string name="tab_game">Game</string>
+    <string name="tab_mods">Mods</string>
+    <string name="dns_disclaimer">DNS-level only: blocks hostname lookups via NXDOMAIN, does not block direct IP connections.</string>
+</resources>
